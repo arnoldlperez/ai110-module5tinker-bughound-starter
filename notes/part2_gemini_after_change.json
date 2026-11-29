@@ -1,0 +1,54 @@
+{
+  "sample_code/print_spam.py": {
+    "raw_calls": [
+      {
+        "raw": "[\n  {\n    \"type\": \"Readability\",\n    \"severity\": \"Low\",\n    \"msg\": \"Use of print statements in non-demo code; logging should be used instead.\"\n  }\n]"
+      },
+      {
+        "raw": "import logging\n\nlogger = logging.getLogger(__name__)\n\ndef greet(name, verbose=False):\n    if verbose:\n        logger.info(\"Entering greet()\")\n\n    logger.info(\"Hello %s\", name)\n    logger.info(\"Welcome!\")\n\n    return True"
+      }
+    ],
+    "issues": [
+      {
+        "type": "Readability",
+        "severity": "Low",
+        "msg": "Use of print statements in non-demo code; logging should be used instead."
+      }
+    ],
+    "fixed_code": "import logging\n\nlogger = logging.getLogger(__name__)\n\ndef greet(name, verbose=False):\n    if verbose:\n        logger.info(\"Entering greet()\")\n\n    logger.info(\"Hello %s\", name)\n    logger.info(\"Welcome!\")\n\n    return True",
+    "risk": {
+      "score": 95,
+      "level": "low",
+      "reasons": [
+        "Low severity issue detected."
+      ],
+      "should_autofix": true
+    },
+    "logs": [
+      {
+        "step": "PLAN",
+        "message": "Planning a quick scan + fix proposal workflow."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Using LLM analyzer."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Found 1 issue(s)."
+      },
+      {
+        "step": "ACT",
+        "message": "Using LLM fixer."
+      },
+      {
+        "step": "TEST",
+        "message": "Risk assessed as low (score=95)."
+      },
+      {
+        "step": "REFLECT",
+        "message": "Fix appears safe enough to auto-apply under current policy."
+      }
+    ]
+  }
+}

@@ -83,10 +83,25 @@ class BugHoundAgent:
             self._log("ANALYZE", f"API Error: {str(e)}. Falling back to heuristics.")
             return self._heuristic_analyze(code_snippet)
 
-        issues = self._parse_json_array_of_issues(raw)
+        parsed = self._parse_json_array_of_issues(raw)
 
-        if issues is None:
+        if parsed is None:
             self._log("ANALYZE", "LLM output was not parseable JSON. Falling back to heuristics.")
+            return self._heuristic_analyze(code_snippet)
+
+        # Reliability change (Part 2): validate each issue instead of trusting the shape.
+        # Unvalidated items used to get severity "Unknown", which deducts nothing in
+        # assess_risk, so malformed output made a fix look *safer* (fail-open).
+        issues, dropped = self._validate_issues(parsed)
+
+        # If ANY item is malformed, distrust the whole analysis: the dropped item may be
+        # the most severe one, and scoring only the survivors would understate risk.
+        if dropped:
+            self._log(
+                "ANALYZE",
+                f"LLM returned {dropped} of {len(parsed)} item(s) as malformed issues "
+                "(bad severity or empty msg). Falling back to heuristics.",
+            )
             return self._heuristic_analyze(code_snippet)
 
         return issues
@@ -173,33 +188,48 @@ class BugHoundAgent:
     # ----------------------------
     # Parsing + utilities
     # ----------------------------
-    def _parse_json_array_of_issues(self, text: str) -> Optional[List[Dict[str, str]]]:
+    def _parse_json_array_of_issues(self, text: str) -> Optional[List[Any]]:
+        """Return the raw JSON array from the model output, or None if there isn't one."""
         text = text.strip()
         parsed = self._try_json_loads(text)
         if isinstance(parsed, list):
-            return self._normalize_issues(parsed)
+            return parsed
 
         array_str = self._extract_first_json_array(text)
         if array_str:
             parsed2 = self._try_json_loads(array_str)
             if isinstance(parsed2, list):
-                return self._normalize_issues(parsed2)
+                return parsed2
 
         return None
 
-    def _normalize_issues(self, arr: List[Any]) -> List[Dict[str, str]]:
+    VALID_SEVERITIES = {"low": "Low", "medium": "Medium", "high": "High"}
+
+    def _validate_issues(self, arr: List[Any]) -> Tuple[List[Dict[str, str]], int]:
+        """
+        Keep only items that are dicts with a known severity and a non-empty msg.
+        Severity is normalized to "Low" | "Medium" | "High" so assess_risk can score it.
+        Returns (valid_issues, number_dropped).
+        """
         issues: List[Dict[str, str]] = []
+        dropped = 0
         for item in arr:
             if not isinstance(item, dict):
+                dropped += 1
+                continue
+            severity = self.VALID_SEVERITIES.get(str(item.get("severity", "")).strip().lower())
+            msg = str(item.get("msg", "")).strip()
+            if severity is None or not msg:
+                dropped += 1
                 continue
             issues.append(
                 {
-                    "type": str(item.get("type", "Issue")),
-                    "severity": str(item.get("severity", "Unknown")),
-                    "msg": str(item.get("msg", "")).strip(),
+                    "type": str(item.get("type", "Issue")).strip() or "Issue",
+                    "severity": severity,
+                    "msg": msg,
                 }
             )
-        return issues
+        return issues, dropped
 
     def _try_json_loads(self, s: str) -> Any:
         try:

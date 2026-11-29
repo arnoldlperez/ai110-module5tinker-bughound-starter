@@ -1,0 +1,119 @@
+{
+  "sample_code/print_spam.py": {
+    "raw_calls": [
+      {
+        "raw": "[\n  {\n    \"type\": \"Maintainability\",\n    \"severity\": \"Low\",\n    \"msg\": \"Use of print statements for logging/output in non-demo code.\"\n  }\n]"
+      },
+      {
+        "raw": "import logging\n\nlogger = logging.getLogger(__name__)\n\ndef greet(name, verbose=False):\n    if verbose:\n        logger.info(\"Entering greet()\")\n\n    logger.info(\"Hello %s\", name)\n    logger.info(\"Welcome!\")\n\n    return True"
+      }
+    ],
+    "issues": [
+      {
+        "type": "Maintainability",
+        "severity": "Low",
+        "msg": "Use of print statements for logging/output in non-demo code."
+      }
+    ],
+    "fixed_code": "import logging\n\nlogger = logging.getLogger(__name__)\n\ndef greet(name, verbose=False):\n    if verbose:\n        logger.info(\"Entering greet()\")\n\n    logger.info(\"Hello %s\", name)\n    logger.info(\"Welcome!\")\n\n    return True",
+    "risk": {
+      "score": 95,
+      "level": "low",
+      "reasons": [
+        "Low severity issue detected."
+      ],
+      "should_autofix": true
+    },
+    "logs": [
+      {
+        "step": "PLAN",
+        "message": "Planning a quick scan + fix proposal workflow."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Using LLM analyzer."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Found 1 issue(s)."
+      },
+      {
+        "step": "ACT",
+        "message": "Using LLM fixer."
+      },
+      {
+        "step": "TEST",
+        "message": "Risk assessed as low (score=95)."
+      },
+      {
+        "step": "REFLECT",
+        "message": "Fix appears safe enough to auto-apply under current policy."
+      }
+    ]
+  },
+  "sample_code/mixed_issues.py": {
+    "raw_calls": [
+      {
+        "raw": "[\n  {\n    \"type\": \"Maintainability\",\n    \"severity\": \"Low\",\n    \"msg\": \"TODO comment left in code regarding input validation.\"\n  },\n  {\n    \"type\": \"Readability\",\n    \"severity\": \"Low\",\n    \"msg\": \"Print statement used in non-demo code.\"\n  },\n  {\n    \"type\": \"Reliability\",\n    \"severity\": \"High\",\n    \"msg\": \"Bare except clause catches all exceptions, potentially masking unexpected errors.\"\n  }\n]"
+      },
+      {
+        "raw": "def compute_ratio(x, y):\n    try:\n        return x / y\n    except ZeroDivisionError:\n        return 0"
+      }
+    ],
+    "issues": [
+      {
+        "type": "Maintainability",
+        "severity": "Low",
+        "msg": "TODO comment left in code regarding input validation."
+      },
+      {
+        "type": "Readability",
+        "severity": "Low",
+        "msg": "Print statement used in non-demo code."
+      },
+      {
+        "type": "Reliability",
+        "severity": "High",
+        "msg": "Bare except clause catches all exceptions, potentially masking unexpected errors."
+      }
+    ],
+    "fixed_code": "def compute_ratio(x, y):\n    try:\n        return x / y\n    except ZeroDivisionError:\n        return 0",
+    "risk": {
+      "score": 45,
+      "level": "medium",
+      "reasons": [
+        "Low severity issue detected.",
+        "Low severity issue detected.",
+        "High severity issue detected.",
+        "Bare except was modified, verify correctness."
+      ],
+      "should_autofix": false
+    },
+    "logs": [
+      {
+        "step": "PLAN",
+        "message": "Planning a quick scan + fix proposal workflow."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Using LLM analyzer."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Found 3 issue(s)."
+      },
+      {
+        "step": "ACT",
+        "message": "Using LLM fixer."
+      },
+      {
+        "step": "TEST",
+        "message": "Risk assessed as medium (score=45)."
+      },
+      {
+        "step": "REFLECT",
+        "message": "Fix is not safe enough to auto-apply. Human review recommended."
+      }
+    ]
+  }
+}
