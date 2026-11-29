@@ -1,6 +1,6 @@
 # Part 4 Observations: Testing, Reliability, and Guardrails
 
-Date: 2026-11-29. Live Gemini requests: 3 this part (`cleanish` used only 1 because no issues means no fix call). That's 11 of 20 total today. Raw output is in `part4_gemini_runs.json`.
+Date: 2026-11-29. Live Gemini requests: 3 this part (`cleanish` used only 1 because no issues means no fix call). That's 11 total from my scripts today. The Gemini dashboard showed 14 of 500 for 3.5 Flash Lite, so the extra 3 likely came from app runs. The 20 per day limit in the instructions applies to the regular Flash models. Raw output is in `part4_gemini_runs.json`.
 
 ## What the existing tests encode about "safe"
 

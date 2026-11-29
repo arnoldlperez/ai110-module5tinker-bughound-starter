@@ -1,6 +1,6 @@
 # Part 3 Observations: Proposing Fixes and Evaluating Risk
 
-Date: 2026-11-29. Model: `gemini-3.5-flash-lite`. Live requests: 2 this part (8 of 20 total today). Raw output is in `part3_gemini_mixed_issues.json`.
+Date: 2026-11-29. Model: `gemini-3.5-flash-lite`. Live requests: 2 this part (8 total from my scripts today, against a 500 per day limit for this model). Raw output is in `part3_gemini_mixed_issues.json`.
 
 ## How fixes are proposed
 
