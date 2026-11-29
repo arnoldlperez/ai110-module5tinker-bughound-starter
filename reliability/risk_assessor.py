@@ -1,4 +1,13 @@
+import re
 from typing import Dict, List
+
+_PRINT_CALL = re.compile(r"\bprint\s*\(")
+
+
+def _count_print_calls(code: str) -> int:
+    """Count print( calls, ignoring full-line comments."""
+    lines = (line for line in code.splitlines() if not line.lstrip().startswith("#"))
+    return sum(len(_PRINT_CALL.findall(line)) for line in lines)
 
 
 def assess_risk(
@@ -56,6 +65,18 @@ def assess_risk(
     if "return" in original_code and "return" not in fixed_code:
         score -= 30
         reasons.append("Return statements may have been removed.")
+
+    # Part 3 risk signal: removing print() changes what the user sees.
+    # print -> logging.info is hidden at logging's default WARNING level, and
+    # print(a, b) -> logging.info(a, b) raises a logging error at runtime.
+    # Converted or deleted, the output is gone, so a human should confirm it.
+    removed_prints = _count_print_calls(original_code) - _count_print_calls(fixed_code)
+    if removed_prints > 0:
+        score -= 30
+        reasons.append(
+            f"Fix removes {removed_prints} print() call(s); user-visible output changes "
+            "(logging.info is hidden by default)."
+        )
 
     if "except:" in original_code and "except:" not in fixed_code:
         # This is usually good, but still risky.

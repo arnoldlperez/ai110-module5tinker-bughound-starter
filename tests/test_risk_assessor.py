@@ -46,3 +46,33 @@ def test_missing_return_is_penalized():
     )
     assert risk["score"] < 100
     assert any("Return" in r or "return" in r for r in risk["reasons"])
+
+
+# ----------------------------
+# Part 3: removing print() output is a behavior change -> no auto-fix
+# ----------------------------
+PRINT_SPAM = 'def greet(name):\n    print("Hello", name)\n    return True\n'
+LOW_PRINT_ISSUE = [{"type": "Code Quality", "severity": "Low", "msg": "print"}]
+
+
+def test_print_converted_to_logging_is_not_autofixed():
+    # Heuristic fix from print_spam.py: scored 95 and auto-applied before Part 3,
+    # but logging.info("Hello", name) raises a logging error and is hidden by default.
+    fixed = 'import logging\n\ndef greet(name):\n    logging.info("Hello", name)\n    return True\n'
+    risk = assess_risk(PRINT_SPAM, fixed, LOW_PRINT_ISSUE)
+    assert risk["should_autofix"] is False
+    assert any("print() call" in r for r in risk["reasons"])
+
+
+def test_print_deleted_outright_is_not_autofixed():
+    fixed = "def greet(name):\n    return True\n"
+    risk = assess_risk(PRINT_SPAM, fixed, LOW_PRINT_ISSUE)
+    assert risk["should_autofix"] is False
+
+
+def test_unchanged_prints_and_commented_prints_do_not_trigger_signal():
+    original = 'def f():\n    # print("debug")\n    print("keep")\n    return 1\n'
+    fixed = 'def f():\n    print("keep")\n    return 1\n'  # only the comment was removed
+    risk = assess_risk(original, fixed, [])
+    assert not any("print() call" in r for r in risk["reasons"])
+    assert risk["should_autofix"] is True

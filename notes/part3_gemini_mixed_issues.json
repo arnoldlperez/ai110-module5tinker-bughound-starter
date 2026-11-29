@@ -1,0 +1,68 @@
+{
+  "sample_code/mixed_issues.py": {
+    "raw_calls": [
+      {
+        "raw": "[\n  {\n    \"type\": \"Maintainability\",\n    \"severity\": \"Low\",\n    \"msg\": \"TODO comment indicates incomplete implementation regarding input validation.\"\n  },\n  {\n    \"type\": \"Readability\",\n    \"severity\": \"Low\",\n    \"msg\": \"Print statement used in core logic instead of proper logging.\"\n  },\n  {\n    \"type\": \"Correctness\",\n    \"severity\": \"High\",\n    \"msg\": \"Bare except clause catches all exceptions including SystemExit and KeyboardInterrupt, which can hide critical errors.\"\n  }\n]"
+      },
+      {
+        "raw": "def compute_ratio(x, y):\n    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):\n        raise TypeError(\"Inputs must be numbers\")\n\n    try:\n        return x / y\n    except ZeroDivisionError:\n        return 0"
+      }
+    ],
+    "issues": [
+      {
+        "type": "Maintainability",
+        "severity": "Low",
+        "msg": "TODO comment indicates incomplete implementation regarding input validation."
+      },
+      {
+        "type": "Readability",
+        "severity": "Low",
+        "msg": "Print statement used in core logic instead of proper logging."
+      },
+      {
+        "type": "Correctness",
+        "severity": "High",
+        "msg": "Bare except clause catches all exceptions including SystemExit and KeyboardInterrupt, which can hide critical errors."
+      }
+    ],
+    "fixed_code": "def compute_ratio(x, y):\n    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):\n        raise TypeError(\"Inputs must be numbers\")\n\n    try:\n        return x / y\n    except ZeroDivisionError:\n        return 0",
+    "risk": {
+      "score": 15,
+      "level": "high",
+      "reasons": [
+        "Low severity issue detected.",
+        "Low severity issue detected.",
+        "High severity issue detected.",
+        "Fix removes 1 print() call(s); user-visible output changes (logging.info is hidden by default).",
+        "Bare except was modified, verify correctness."
+      ],
+      "should_autofix": false
+    },
+    "logs": [
+      {
+        "step": "PLAN",
+        "message": "Planning a quick scan + fix proposal workflow."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Using LLM analyzer."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Found 3 issue(s)."
+      },
+      {
+        "step": "ACT",
+        "message": "Using LLM fixer."
+      },
+      {
+        "step": "TEST",
+        "message": "Risk assessed as high (score=15)."
+      },
+      {
+        "step": "REFLECT",
+        "message": "Fix is not safe enough to auto-apply. Human review recommended."
+      }
+    ]
+  }
+}
