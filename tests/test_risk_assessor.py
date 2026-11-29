@@ -76,3 +76,29 @@ def test_unchanged_prints_and_commented_prints_do_not_trigger_signal():
     risk = assess_risk(original, fixed, [])
     assert not any("print() call" in r for r in risk["reasons"])
     assert risk["should_autofix"] is True
+
+
+# ----------------------------
+# Part 4 guardrail: error-handling changes are a hard stop on auto-fix
+# ----------------------------
+def test_narrowing_an_except_type_blocks_autofix_even_with_no_issues():
+    # Gemini's Part 2 fix: except Exception -> except ZeroDivisionError.
+    # compute_ratio("a", 1) used to return 0 and now raises TypeError.
+    original = "def r(x, y):\n    try:\n        return x / y\n    except Exception:\n        return 0\n"
+    fixed = original.replace("except Exception:", "except ZeroDivisionError:")
+    risk = assess_risk(original, fixed, issues=[])
+    assert risk["should_autofix"] is False
+    assert any("error handling" in r for r in risk["reasons"])
+
+
+def test_same_error_handling_does_not_trigger_guardrail():
+    original = "def r(x, y):\n    try:\n        return x / y\n    except ZeroDivisionError:\n        return 0\n"
+    fixed = "def r(x, y):\n    try:\n        return x / y\n    except ZeroDivisionError:\n        return 0  # div by zero\n"
+    risk = assess_risk(original, fixed, issues=[])
+    assert not any("error handling" in r for r in risk["reasons"])
+    assert risk["should_autofix"] is True
+
+
+def test_unparseable_code_skips_guardrail_without_crashing():
+    risk = assess_risk("def broken(:\n    pass\n", "def broken(:\n    pass\n", issues=[])
+    assert isinstance(risk["score"], int)

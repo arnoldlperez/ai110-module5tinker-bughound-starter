@@ -1,0 +1,97 @@
+{
+  "sample_code/cleanish.py": {
+    "raw_calls": [
+      {
+        "raw": "[]"
+      }
+    ],
+    "issues": [],
+    "fixed_code": "import logging\n\ndef add(a, b):\n    logging.info(\"Adding two numbers\")\n    return a + b\n",
+    "risk": {
+      "score": 100,
+      "level": "low",
+      "reasons": [
+        "No significant risks detected."
+      ],
+      "should_autofix": true
+    },
+    "logs": [
+      {
+        "step": "PLAN",
+        "message": "Planning a quick scan + fix proposal workflow."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Using LLM analyzer."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Found 0 issue(s)."
+      },
+      {
+        "step": "ACT",
+        "message": "No issues, returning original code unchanged."
+      },
+      {
+        "step": "TEST",
+        "message": "Risk assessed as low (score=100)."
+      },
+      {
+        "step": "REFLECT",
+        "message": "Fix appears safe enough to auto-apply under current policy."
+      }
+    ]
+  },
+  "comments_only.py (inline test input)": {
+    "raw_calls": [
+      {
+        "raw": "[\n  {\n    \"type\": \"Maintainability\",\n    \"severity\": \"Low\",\n    \"msg\": \"Found a TODO comment which indicates incomplete or deferred work.\"\n  }\n]"
+      },
+      {
+        "raw": "# Notes for later\n# print('debug') is disabled on purpose"
+      }
+    ],
+    "issues": [
+      {
+        "type": "Maintainability",
+        "severity": "Low",
+        "msg": "Found a TODO comment which indicates incomplete or deferred work."
+      }
+    ],
+    "fixed_code": "# Notes for later\n# print('debug') is disabled on purpose",
+    "risk": {
+      "score": 95,
+      "level": "low",
+      "reasons": [
+        "Low severity issue detected."
+      ],
+      "should_autofix": true
+    },
+    "logs": [
+      {
+        "step": "PLAN",
+        "message": "Planning a quick scan + fix proposal workflow."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Using LLM analyzer."
+      },
+      {
+        "step": "ANALYZE",
+        "message": "Found 1 issue(s)."
+      },
+      {
+        "step": "ACT",
+        "message": "Using LLM fixer."
+      },
+      {
+        "step": "TEST",
+        "message": "Risk assessed as low (score=95)."
+      },
+      {
+        "step": "REFLECT",
+        "message": "Fix appears safe enough to auto-apply under current policy."
+      }
+    ]
+  }
+}

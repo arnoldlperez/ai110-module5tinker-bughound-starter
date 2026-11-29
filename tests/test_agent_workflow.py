@@ -108,3 +108,31 @@ def test_partially_malformed_output_distrusts_whole_analysis():
     assert any("1 of 2 item(s) as malformed" in e["message"] for e in result["logs"])
     assert [i["type"] for i in result["issues"]] == ["Reliability"]  # heuristic result
     assert result["risk"]["should_autofix"] is False
+
+
+# ----------------------------
+# Part 4 guardrail: fixes that change error handling must not auto-apply
+# ----------------------------
+TODO_CODE = (
+    "# TODO: validate inputs\n"
+    "def compute_ratio(x, y):\n"
+    "    return x / y\n"
+)
+# Shaped like Gemini's real Part 3 fix: it "implemented" the TODO by adding a raise.
+FIX_ADDS_RAISE = (
+    "def compute_ratio(x, y):\n"
+    "    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):\n"
+    '        raise TypeError("Inputs must be numbers")\n'
+    "    return x / y\n"
+)
+TODO_ISSUE = '[{"type": "Maintainability", "severity": "Medium", "msg": "TODO left in code."}]'
+
+
+def test_llm_fix_that_adds_raise_is_deferred_to_human():
+    agent = BugHoundAgent(client=FakeClient(TODO_ISSUE, fix_output=FIX_ADDS_RAISE))
+    result = agent.run(TODO_CODE)
+
+    assert result["risk"]["should_autofix"] is False
+    assert result["risk"]["level"] != "low"
+    assert any("error handling" in r for r in result["risk"]["reasons"])
+    assert any("Human review" in e["message"] for e in result["logs"] if e["step"] == "REFLECT")
